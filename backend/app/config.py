@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     # CORS
     CORS_ORIGINS: str = "http://localhost:3000"
 
+    # Reverse proxies whose X-Forwarded-For header is trusted when resolving the
+    # client IP for rate limiting (comma separated). Loopback by default.
+    TRUSTED_PROXIES: str = "127.0.0.1,::1"
+
     # Docs (disabled by default in production)
     ENABLE_DOCS: bool = False
 
@@ -70,6 +74,10 @@ class Settings(BaseSettings):
     @property
     def cors_origins_list(self) -> list[str]:
         return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
+
+    @property
+    def trusted_proxies_list(self) -> list[str]:
+        return [proxy.strip() for proxy in self.TRUSTED_PROXIES.split(",") if proxy.strip()]
 
 
 @lru_cache
