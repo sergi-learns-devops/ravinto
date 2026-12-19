@@ -1,5 +1,4 @@
 # Ravinto — Homelab Deployment
-# Todas las funciones premium desbloqueadas
 # Uso: docker compose -f docker-compose.homelab.yml up -d --build
 #
 # Acceso: http://<IP_DE_TU_SERVER>:3000

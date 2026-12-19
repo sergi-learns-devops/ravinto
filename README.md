@@ -130,31 +130,9 @@ app-calories/
 - [ ] **PWA completa** — manifest.json + Service Worker para instalación en móvil y uso offline
 - [ ] **Escáner de código de barras** — Cámara del móvil con `html5-qrcode`
 - [ ] **Toggle dark/light mode** — Botón en perfil (infraestructura Tailwind ya preparada)
-- [ ] **Botón "Apóyame"** — Integrar Ko-fi / Buy Me a Coffee en la app
 - [ ] **Deploy** — Railway o Fly.io + dominio `ravinto.app`
 
-### Fase 2 — Modelo Freemium (semana 3-4)
-
-- [ ] **Sistema de tiers** — Campo `plan` en User (free / premium), middleware de permisos
-- [ ] **Integración Lemon Squeezy** — Checkout embebido, webhooks para activar/desactivar Premium
-- [ ] **Límites del plan gratuito:**
-  - Historial limitado a 7 días
-  - Máximo 10 alimentos favoritos
-  - Sin exportación de datos
-  - Badge "Powered by Ravinto"
-
-### Fase 3 — Features Premium (semana 5-8)
-
-- [ ] **Historial ilimitado** — Acceso completo al histórico de comidas
-- [ ] **Objetivos por macros** — Targets personalizados de proteína, carbos y grasa
-- [ ] **Analíticas avanzadas** — Tendencias mensuales, promedios, proyecciones
-- [ ] **Escáner de código de barras** — Feature de conveniencia premium
-- [ ] **Favoritos ilimitados** — Sin tope de alimentos guardados
-- [ ] **Exportar datos** — CSV/PDF del historial (cumple GDPR)
-- [ ] **Planes de comidas sugeridos** — Basados en el objetivo calórico del usuario
-- [ ] **Temas premium** — Paletas de colores adicionales
-
-### Fase 4 — Escala y Calidad (semana 9+)
+### Fase 2 — Escala y Calidad (semana 3+)
 
 - [ ] **Migración a PostgreSQL** — Para producción con datos de salud
 - [ ] **Tests E2E** — Playwright (Chromium, Firefox, WebKit)
@@ -166,60 +144,9 @@ app-calories/
 
 ---
 
-## 💎 Modelo de Monetización
-
-### Plan Gratuito (Free)
-| Feature | Límite |
-|---------|--------|
-| Registro de comidas diario | ✅ Ilimitado |
-| Búsqueda de alimentos | ✅ Open Food Facts |
-| Dashboard con anillo calórico | ✅ |
-| Historial | ⚠️ Últimos 7 días |
-| Alimentos favoritos | ⚠️ Máximo 10 |
-| Objetivo | ⚠️ Solo calorías |
-
-### Plan Premium (3-5€/mes · 30-40€/año)
-| Feature | Incluido |
-|---------|----------|
-| Todo lo de Free | ✅ |
-| Historial ilimitado | ✅ |
-| Objetivos por macros | ✅ |
-| Analíticas avanzadas | ✅ |
-| Escáner de código de barras | ✅ |
-| Favoritos ilimitados | ✅ |
-| Exportar datos (CSV/PDF) | ✅ |
-| Planes de comidas sugeridos | ✅ |
-| Temas premium | ✅ |
-| Sin badge "Powered by" | ✅ |
-
----
-
-## 💰 Financiación y Pagos
-
-### Donaciones / Apoyo
-| Plataforma | Comisión | Uso |
-|-----------|----------|-----|
-| [Ko-fi](https://ko-fi.com) | 0% | Donaciones sin comisión propia |
-| [Buy Me a Coffee](https://buymeacoffee.com) | 5% | Donaciones + membresías, widget fácil |
-| [GitHub Sponsors](https://github.com/sponsors) | 0% | Si el proyecto es open source |
-
-### Suscripciones Premium
-| Plataforma | Comisión | Uso |
-|-----------|----------|-----|
-| [Lemon Squeezy](https://lemonsqueezy.com) | 5% + 0.50€ | Suscripciones SaaS, gestiona IVA/EU automáticamente |
-| [Stripe](https://stripe.com) | 1.5% + 0.25€ | Control total, más implementación manual |
-| [Paddle](https://paddle.com) | 5% + 0.50€ | Merchant of Record (facturan por ti) |
-
-**Estrategia recomendada:**
-1. **Día 1:** Ko-fi / Buy Me a Coffee en el footer (donaciones desde ya)
-2. **Con Premium:** Lemon Squeezy (gestiona IVA EU, checkout bonito, webhooks simples)
-3. **Si open source:** GitHub Sponsors (0% comisión, visibilidad dev)
-
----
-
 ## 🏠 Despliegue en Homelab
 
-Versión auto-alojada con todas las funciones premium desbloqueadas.
+Despliegue auto-alojado con Docker Compose.
 
 ### Requisitos
 - Docker 20+ y Docker Compose v2
@@ -311,3 +238,11 @@ Variables de entorno opcionales en `docker-compose.homelab.yml`:
   `REFRESH_COOKIE_SECURE=true` y `REFRESH_COOKIE_SAMESITE=none`.
 - CORS está abierto (`*`) para permitir acceso desde cualquier dispositivo de la red local.
 - La PWA funciona desde el navegador del móvil: accede a `http://TU_IP:3000` y "Añadir a pantalla de inicio".
+
+---
+
+## 📄 Licencia
+
+Este proyecto está bajo la licencia [MIT](LICENSE).
+
+Las imágenes de marca en `images/` (logos y capturas de diseño) no están cubiertas por la licencia MIT.
