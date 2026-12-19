@@ -224,6 +224,7 @@ Variables de entorno opcionales en `docker-compose.homelab.yml`:
 | Variable | Default | Descripción |
 |----------|---------|-------------|
 | `HOMELAB_IP` | `localhost` | IP del servidor para acceso en red local |
+| `CORS_ORIGINS` | `http://localhost:3000` | Orígenes permitidos, separados por coma; `*` no está permitido |
 | `SECRET_KEY` | **Obligatoria** (sin default inseguro) | Clave para firmar JWT tokens |
 | `ENABLE_DOCS` | `false` | Activa Swagger/OpenAPI |
 | `REFRESH_COOKIE_SECURE` | `false` | Ponlo a `true` cuando uses HTTPS |
@@ -236,7 +237,10 @@ Variables de entorno opcionales en `docker-compose.homelab.yml`:
 - El backend usa SQLite con WAL mode para lecturas concurrentes.
 - Para exponer la app fuera de la red local, pon un reverse proxy con HTTPS y activa
   `REFRESH_COOKIE_SECURE=true` y `REFRESH_COOKIE_SAMESITE=none`.
-- CORS está abierto (`*`) para permitir acceso desde cualquier dispositivo de la red local.
+- CORS usa una lista explícita de orígenes (`CORS_ORIGINS`); el backend rechaza `*`.
+  En `docker-compose.homelab.yml` se configura como `http://${HOMELAB_IP:-localhost}:3000`.
+  Si accedés por otro host o puerto (por ejemplo el dominio del reverse proxy), agregalo
+  separado por comas: `CORS_ORIGINS=https://mi-dominio,http://192.168.1.50:3000`.
 - La PWA funciona desde el navegador del móvil: accede a `http://TU_IP:3000` y "Añadir a pantalla de inicio".
 
 ---
