@@ -13,7 +13,8 @@ Public-release cleanup of Ravinto: drop every paid-version reference (the MIT li
 
 - T1 (S1) — remove paid-version references from README.md, DESIGN.md and docker-compose.homelab.yml; inline; commit: 861897f
 - T2 (S3) — stop tracking `.atl/`; verified no-op: `git ls-files .atl` is empty and `.atl/.gitignore` contains `*`, so git already ignores it; no commit needed
-- T3 (S2) — upgrade Next.js 14 -> 16 with ESLint 9 flat config and a working lint script; inline; commit: pending
+- T3 (S2) — upgrade Next.js 14 -> 16 with ESLint 9 flat config and a working lint script; inline; commit: 9e63a17
+- T4 (S4) — correct the CORS documentation and add the CORS_ORIGINS row to the homelab config table; inline; commit: 8735e22
 
 ## Log
 
