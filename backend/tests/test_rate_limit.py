@@ -29,9 +29,20 @@ def test_forwarded_header_is_ignored_from_untrusted_peer():
     assert resolve_client_ip(request) == "203.0.113.9"
 
 
-def test_left_most_forwarded_hop_is_used_from_trusted_proxy():
-    request = make_request("127.0.0.1", xff="198.51.100.1, 10.0.0.2")
+def test_trusted_proxy_uses_the_right_most_untrusted_hop():
+    request = make_request("127.0.0.1", xff="10.0.0.2, 198.51.100.7")
+    assert resolve_client_ip(request) == "198.51.100.7"
+
+
+def test_spoofed_left_hop_behind_a_trusted_proxy_is_ignored():
+    # A proxy that appends leaves client-supplied values to the left of the real hop.
+    request = make_request("127.0.0.1", xff="203.0.113.55, 198.51.100.1")
     assert resolve_client_ip(request) == "198.51.100.1"
+
+
+def test_malformed_forwarded_value_falls_back_to_the_peer_address():
+    request = make_request("127.0.0.1", xff="not-an-ip")
+    assert resolve_client_ip(request) == "127.0.0.1"
 
 
 async def test_limiter_counts_each_forwarded_client_separately():
