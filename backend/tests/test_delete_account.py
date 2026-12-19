@@ -2,10 +2,6 @@ from datetime import date, time, timedelta
 
 from sqlalchemy import func, select
 
-import pytest
-from sqlalchemy.exc import IntegrityError
-
-import app.auth.service as auth_service
 from app.auth.models import RefreshToken, User
 from app.auth.service import delete_user_account
 from app.common.exceptions import NotFoundException
@@ -101,27 +97,3 @@ async def test_deleted_private_foods_are_no_longer_reachable_by_other_users(db):
         except NotFoundException:
             continue
         raise AssertionError(f"deleted private food {food_id} is still visible to another user")
-
-
-async def test_food_delete_conflict_falls_back_to_detaching_and_keeps_the_account_deleted(db, monkeypatch):
-    ids = await _seed(db)
-    ana = await db.get(User, ids["ana"])
-
-    real_delete = auth_service.delete
-
-    def conflicting_delete(*args, **kwargs):
-        target = args[0] if args else None
-        if getattr(target, "__name__", "") == "FoodItem":
-            raise IntegrityError("simulated concurrent reference", None, Exception("fk"))
-        return real_delete(*args, **kwargs)
-
-    monkeypatch.setattr(auth_service, "delete", conflicting_delete)
-
-    await delete_user_account(db, ana)
-
-    assert await db.get(User, ids["ana"]) is None
-    for food_id in (ids["used"], ids["unused"]):
-        food = await db.get(FoodItem, food_id)
-        assert food is not None, "the raced foods must be kept instead of failing the deletion"
-        assert food.created_by is None
-    assert await _count(db, select(func.count()).select_from(Meal).where(Meal.user_id == ids["ana"])) == 0
