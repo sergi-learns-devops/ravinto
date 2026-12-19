@@ -74,7 +74,7 @@ docker-compose up --build
 ## 📁 Estructura
 
 ```
-app-calories/
+ravinto/
 ├── backend/              # FastAPI + SQLAlchemy
 │   ├── app/
 │   │   ├── auth/         # Register, login, JWT
@@ -127,19 +127,19 @@ app-calories/
 
 ### Fase 1 — MVP Pulido (actual → semana 2)
 
-- [ ] **PWA completa** — manifest.json + Service Worker para instalación en móvil y uso offline
-- [ ] **Escáner de código de barras** — Cámara del móvil con `html5-qrcode`
-- [ ] **Toggle dark/light mode** — Botón en perfil (infraestructura Tailwind ya preparada)
+- [x] **PWA completa** — manifest.json + Service Worker para instalación en móvil y uso offline
+- [x] **Escáner de código de barras** — Cámara del móvil con `html5-qrcode`
+- [x] **Toggle dark/light mode** — Botón en perfil
 - [ ] **Deploy** — Railway o Fly.io + dominio `ravinto.app`
 
 ### Fase 2 — Escala y Calidad (semana 3+)
 
 - [ ] **Migración a PostgreSQL** — Para producción con datos de salud
 - [ ] **Tests E2E** — Playwright (Chromium, Firefox, WebKit)
-- [ ] **CI/CD** — GitHub Actions (lint → test → build → deploy)
-- [ ] **Multi-idioma** — i18n con `next-intl` (ES/EN)
+- [x] **CI** — GitHub Actions (lint → test → build)
+- [x] **Multi-idioma** — i18n propio (CA/ES/EN)
 - [ ] **Notificaciones push** — Recordatorios "¿Ya has registrado tu comida?"
-- [ ] **Rate limiting** — Protección contra abuso (slowapi)
+- [x] **Rate limiting** — Limitador en memoria por IP real del cliente (login, registro, refresh, export)
 - [ ] **Audit log** — Registro de accesos para cumplimiento GDPR
 
 ---
@@ -157,7 +157,7 @@ Despliegue auto-alojado con Docker Compose.
 
 ```bash
 # 1. Clonar el repositorio
-git clone https://github.com/tu-usuario/ravinto.git
+git clone https://github.com/sergi-learns-devops/ravinto.git
 cd ravinto
 
 # 2. Configurar la IP de tu servidor
@@ -198,7 +198,7 @@ docker compose -f docker-compose.homelab.yml up -d --build
 docker cp ravinto-api:/app/data/ravinto.db ./backup_$(date +%Y%m%d).db
 ```
 
-### Funciones incluidas (todas desbloqueadas)
+### Funciones incluidas
 
 | Feature | Estado |
 |---------|--------|
@@ -228,8 +228,9 @@ Variables de entorno opcionales en `docker-compose.homelab.yml`:
 | `SECRET_KEY` | **Obligatoria** (sin default inseguro) | Clave para firmar JWT tokens |
 | `ENABLE_DOCS` | `false` | Activa Swagger/OpenAPI |
 | `REFRESH_COOKIE_SECURE` | `false` | Ponlo a `true` cuando uses HTTPS |
-| `ACCESS_TOKEN_EXPIRE_MINUTES` | `60` | Duración del token de acceso |
-| `REFRESH_TOKEN_EXPIRE_DAYS` | `30` | Duración del refresh token |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | `15` | Duración del token de acceso |
+| `REFRESH_TOKEN_EXPIRE_DAYS` | `7` | Duración del refresh token |
+| `TRUSTED_PROXIES` | `127.0.0.1,::1` | IPs de reverse proxy para confiar en `X-Forwarded-For` al rate-limitear |
 
 ### Notas
 
@@ -242,6 +243,16 @@ Variables de entorno opcionales en `docker-compose.homelab.yml`:
   Si accedés por otro host o puerto (por ejemplo el dominio del reverse proxy), agregalo
   separado por comas: `CORS_ORIGINS=https://mi-dominio,http://192.168.1.50:3000`.
 - La PWA funciona desde el navegador del móvil: accede a `http://TU_IP:3000` y "Añadir a pantalla de inicio".
+
+---
+
+## 🧪 Tests
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+pytest
+```
 
 ---
 
