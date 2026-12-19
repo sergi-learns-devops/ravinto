@@ -43,7 +43,7 @@ Tras analizar las opciones, la mejor solución combina **3 métodos complementar
 - Coste alto (~$1.50/1000 imágenes con Google Vision)
 - Precisión baja (60-75%) con etiquetas variadas o platos caseros
 - Complejidad de ML sin retorno claro para MVP
-- Se puede añadir como feature premium en el futuro
+- Se puede añadir en el futuro
 
 ### Flujo de usuario:
 1. Escribe nombre → autocompletado instantáneo desde caché local + Open Food Facts
