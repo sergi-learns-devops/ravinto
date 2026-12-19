@@ -21,7 +21,7 @@ Public-release cleanup of Ravinto: drop every paid-version reference (the MIT li
 - T7 (S5) — homelab/dev compose hardening and production CSP tightening; commit: f4389a1
 - T8 (S5) — GitHub Actions CI and README refresh; commit: f81502d
 - T9 (S5) — right-most untrusted forwarded hop + IP validation + savepoint fallback test + pytest temp cleanup; commit: e7e9032
-- T10 (S5) — CI least-privilege permissions, concurrency group and job timeouts; commit: pending
+- T10 (S5) — CI least-privilege permissions, concurrency group and job timeouts; commit: e4f4712
 
 Slice boundary: this branch reaches 689 authored changed lines across 9 commits, past the ~400-line review slice; the delivery shape (single PR or chained PRs) is a user decision — candidates are the four work units above plus the earlier publish-readiness slice (861897f, 9e63a17, 8735e22).
 
