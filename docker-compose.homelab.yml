@@ -19,9 +19,12 @@ services:
       - ENABLE_DOCS=false
       # Ponlo a true cuando sirvas la API por HTTPS (recomendado con un reverse proxy TLS)
       - REFRESH_COOKIE_SECURE=false
-      - ACCESS_TOKEN_EXPIRE_MINUTES=60
-      - REFRESH_TOKEN_EXPIRE_DAYS=30
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2
+      # Si hay un reverse proxy delante, agrega su IP para que el rate limit use
+      # X-Forwarded-For; por defecto solo se confía en loopback.
+      - TRUSTED_PROXIES=${TRUSTED_PROXIES:-127.0.0.1,::1}
+    # Un solo worker: SQLite serializa las escrituras y el rate limit en memoria es
+    # por proceso (con --workers 2 los límites efectivos se duplican).
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
     restart: always
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]

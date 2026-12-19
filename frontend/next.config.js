@@ -21,7 +21,7 @@ const securityHeaders = [
       scriptSrc,
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self' data:",
-      `connect-src 'self' ${apiUrl} ws://localhost:3000`,
+      `connect-src 'self' ${apiUrl}${isDev ? ' ws://localhost:3000' : ''}`,
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
