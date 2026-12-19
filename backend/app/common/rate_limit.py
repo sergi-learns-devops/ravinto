@@ -20,14 +20,32 @@ from app.common.exceptions import RateLimitException
 from app.config import get_settings
 
 
+def _is_ip(value: str) -> bool:
+    try:
+        ipaddress.ip_address(value)
+    except ValueError:
+        return False
+    return True
+
+
 def resolve_client_ip(request: Request) -> str:
-    """Return the client IP, trusting ``X-Forwarded-For`` only from a trusted proxy."""
+    """Return the client IP, trusting ``X-Forwarded-For`` only from a trusted proxy.
+
+    The header is walked from the right: the right-most hop that is not itself a
+    trusted proxy is the original client. Hops further left are client-supplied
+    whenever a proxy appends to the header, so they are never trusted.
+    """
     host = request.client.host if request.client else "unknown"
-    if host not in get_settings().trusted_proxies_list:
+    trusted = set(get_settings().trusted_proxies_list)
+    if host not in trusted:
         return host
     forwarded = request.headers.get("x-forwarded-for", "")
-    first_hop = forwarded.split(",")[0].strip()
-    return first_hop or host
+    hops = [hop.strip() for hop in forwarded.split(",") if hop.strip()]
+    for hop in reversed(hops):
+        if hop in trusted:
+            continue
+        return hop if _is_ip(hop) else host
+    return host
 
 
 class SlidingWindowRateLimiter:
