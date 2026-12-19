@@ -10,6 +10,7 @@ interface Particle {
   size: number;
   rotation: number;
   delay: number;
+  duration: number;
   shape: 'circle' | 'square' | 'star';
 }
 
@@ -24,6 +25,7 @@ function createParticles(count: number): Particle[] {
     size: 6 + Math.random() * 8,
     rotation: Math.random() * 360,
     delay: Math.random() * 0.5,
+    duration: 2 + Math.random(),
     shape: (['circle', 'square', 'star'] as const)[Math.floor(Math.random() * 3)],
   }));
 }
@@ -67,7 +69,7 @@ export function Confetti({ trigger, onComplete }: ConfettiProps) {
             border: p.shape === 'star' ? `${p.size / 3}px solid transparent` : 'none',
             borderBottom: p.shape === 'star' ? `${p.size}px solid ${p.color}` : 'none',
             transform: `rotate(${p.rotation}deg)`,
-            animation: `confettiFall ${2 + Math.random()}s cubic-bezier(0.25, 0.46, 0.45, 0.94) ${p.delay}s forwards`,
+            animation: `confettiFall ${p.duration}s cubic-bezier(0.25, 0.46, 0.45, 0.94) ${p.delay}s forwards`,
           }}
         />
       ))}
