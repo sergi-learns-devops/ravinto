@@ -3,6 +3,10 @@
 It is intentionally dependency-free. Note that with multiple workers each
 worker keeps its own counters, so it complements (but does not replace) rate
 limiting at the reverse proxy.
+
+Client identity comes from ``resolve_client_ip``: behind a reverse proxy every
+request shares the proxy address, so the limiter honours ``X-Forwarded-For``
+only when the immediate peer is listed in ``TRUSTED_PROXIES``.
 """
 
 import asyncio
@@ -12,6 +16,17 @@ from collections import defaultdict, deque
 from fastapi import Request
 
 from app.common.exceptions import RateLimitException
+from app.config import get_settings
+
+
+def resolve_client_ip(request: Request) -> str:
+    """Return the client IP, trusting ``X-Forwarded-For`` only from a trusted proxy."""
+    host = request.client.host if request.client else "unknown"
+    if host not in get_settings().trusted_proxies_list:
+        return host
+    forwarded = request.headers.get("x-forwarded-for", "")
+    first_hop = forwarded.split(",")[0].strip()
+    return first_hop or host
 
 
 class SlidingWindowRateLimiter:
@@ -23,7 +38,7 @@ class SlidingWindowRateLimiter:
         self._calls = 0
 
     async def __call__(self, request: Request) -> None:
-        client = request.client.host if request.client else "unknown"
+        client = resolve_client_ip(request)
         key = f"{client}:{request.url.path}"
         now = time.monotonic()
 

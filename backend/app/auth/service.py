@@ -131,7 +131,19 @@ async def delete_user_account(db: AsyncSession, user: User) -> None:
                 .values(created_by=None)
             )
         if deleted_ids:
-            await db.execute(delete(FoodItem).where(FoodItem.id.in_(deleted_ids)))
+            # A concurrent transaction could add a reference between the snapshot
+            # above and this delete (possible on databases other than SQLite).
+            # The savepoint keeps the account deletion intact and falls back to
+            # detaching the foods instead of failing the request.
+            try:
+                async with db.begin_nested():
+                    await db.execute(delete(FoodItem).where(FoodItem.id.in_(deleted_ids)))
+            except IntegrityError:
+                await db.execute(
+                    update(FoodItem)
+                    .where(FoodItem.id.in_(deleted_ids))
+                    .values(created_by=None)
+                )
 
     await db.commit()
 
