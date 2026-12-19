@@ -12,7 +12,7 @@ const SESSION_MARKER_COOKIE = 'ravinto_session';
  * skipped when the frontend and the API do not share a hostname, because the
  * session cookie is host-scoped and would not be visible here.
  */
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   // Compare the public Host header (what the browser used) instead of
   // nextUrl.hostname: in standalone deployments the latter may reflect the
   // bind address (HOSTNAME=0.0.0.0) rather than the requested host.
