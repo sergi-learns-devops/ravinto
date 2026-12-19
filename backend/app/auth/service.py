@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
@@ -79,18 +79,60 @@ async def update_user(db: AsyncSession, user: User, data: UserUpdate) -> User:
 async def delete_user_account(db: AsyncSession, user: User) -> None:
     """Delete the user and everything owned by them.
 
-    Custom foods are kept but detached (created_by = NULL) because they may be
-    referenced by meals belonging to other users.
+    The user's custom foods are deleted with the account so they never become
+    globally visible (custom foods are private: `created_by IS NULL` means a
+    shared catalog food). A custom food that is still referenced by another
+    user's meal item or favorite cannot be deleted without breaking those rows,
+    so only that legacy case is detached instead.
     """
-    from app.foods.models import FoodItem
+    from app.foods.models import FoodItem, UserFavorite
+    from app.meals.models import MealItem
 
-    await db.execute(
-        update(FoodItem)
-        .where(FoodItem.created_by == user.id)
-        .values(created_by=None)
+    # Capture ownership before the user row is gone: the created_by foreign key
+    # is ON DELETE SET NULL, so after the delete the foods would look shared.
+    owned_food_ids = list(
+        (
+            await db.execute(
+                select(FoodItem.id).where(FoodItem.created_by == user.id)
+            )
+        )
+        .scalars()
+        .all()
     )
+
+    # ORM cascades remove the user's meals, meal items, favorites, workouts and
+    # refresh tokens, releasing every reference the user's own rows hold.
     await db.delete(user)
     await db.flush()
+
+    if owned_food_ids:
+        still_referenced = set(
+            (
+                await db.execute(
+                    select(MealItem.food_item_id)
+                    .where(MealItem.food_item_id.in_(owned_food_ids))
+                    .union(
+                        select(UserFavorite.food_item_id).where(
+                            UserFavorite.food_item_id.in_(owned_food_ids)
+                        )
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+        deleted_ids = [
+            food_id for food_id in owned_food_ids if food_id not in still_referenced
+        ]
+        if still_referenced:
+            await db.execute(
+                update(FoodItem)
+                .where(FoodItem.id.in_(still_referenced))
+                .values(created_by=None)
+            )
+        if deleted_ids:
+            await db.execute(delete(FoodItem).where(FoodItem.id.in_(deleted_ids)))
+
     await db.commit()
 
 
