@@ -190,6 +190,12 @@ construyen pero no se publican (solo validan que los Dockerfile sigan funcionand
 La URL de la API del frontend se incrusta en tiempo de build del frontend. Si usás
 las imágenes publicadas, definí la variable de repositorio `NEXT_PUBLIC_API_URL`
 (Settings → Secrets and variables → Actions → Variables) con `http://TU_IP:8000`.
+Sin esa variable la imagen se construye apuntando a `http://localhost:8000`, que
+solo sirve si el navegador corre en la misma máquina que la API.
+
+> Los paquetes de GHCR nacen privados. En el servidor hacé `docker login ghcr.io`
+> (usuario de GitHub + token con `read:packages`) o poné los paquetes en público
+> desde GitHub → Packages, si no `docker compose pull` falla con error de auth.
 
 ### Acceso
 
