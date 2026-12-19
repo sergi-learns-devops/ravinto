@@ -10,6 +10,7 @@ only when the immediate peer is listed in ``TRUSTED_PROXIES``.
 """
 
 import asyncio
+import ipaddress
 import time
 from collections import defaultdict, deque
 

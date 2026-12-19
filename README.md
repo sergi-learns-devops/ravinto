@@ -153,22 +153,43 @@ Despliegue auto-alojado con Docker Compose.
 - Mínimo 1GB RAM disponible
 - Puerto 3000 y 8000 libres
 
-### Instalación
+### Antes de desplegar (una sola vez, en GitHub)
+
+1. Definí la variable de repositorio `NEXT_PUBLIC_API_URL` con la URL que usan los
+   navegadores para llegar a la API: `http://TU_IP:8000`
+   (Settings → Secrets and variables → Actions → Variables). Se incrusta en la imagen
+   del frontend cuando CI la construye.
+2. Si los paquetes de GHCR están privados (nacen así), creá un token de GitHub con
+   permiso `read:packages`, o pasalos a públicos en GitHub → Packages.
+
+### Despliegue paso a paso
 
 ```bash
 # 1. Clonar el repositorio
 git clone https://github.com/sergi-learns-devops/ravinto.git
 cd ravinto
 
-# 2. Configurar la IP de tu servidor
-export HOMELAB_IP=192.168.1.XX   # ← Cambia por la IP de tu server
+# 2. Crear el .env en la raíz (está en .gitignore: no se versiona)
+cat > .env <<EOF
+SECRET_KEY=$(python3 -c 'import secrets; print(secrets.token_urlsafe(64))')
+HOMELAB_IP=192.168.1.50   # IP de tu servidor en la LAN
+EOF
 
-# 3. Generar una SECRET_KEY obligatoria
-export SECRET_KEY=$(python3 -c 'import secrets; print(secrets.token_urlsafe(64))')
+# 3. Iniciar sesión en GHCR (solo si los paquetes son privados)
+echo "<TU_TOKEN_GHCR>" | docker login ghcr.io -u sergi-learns-devops --password-stdin
 
-# 4. Desplegar
-docker compose -f docker-compose.homelab.yml up -d --build
+# 4. Traer las imágenes que construyó CI y arrancar
+docker compose -f docker-compose.homelab.yml pull
+docker compose -f docker-compose.homelab.yml up -d
+
+# 5. Verificar
+curl -fsS http://localhost:8000/api/health   # {"status":"healthy","app":"Ravinto",...}
+# Abrir http://TU_IP:3000 desde la compu o el móvil
 ```
+
+> Alternativa sin GHCR: compilar en el propio servidor con
+> `docker compose -f docker-compose.homelab.yml up -d --build`
+> (el frontend toma `HOMELAB_IP` del `.env` en el build).
 
 ### Acceso
 
@@ -177,6 +198,43 @@ docker compose -f docker-compose.homelab.yml up -d --build
 | App (frontend) | `http://TU_IP:3000` |
 | API docs (Swagger) | Solo si activas `ENABLE_DOCS=true` |
 | Health check | `http://TU_IP:8000/api/health` |
+
+### Imágenes publicadas por CI
+
+En cada push a `main`, después de pasar tests, lint, typecheck y build, GitHub Actions
+construye y publica las imágenes en GitHub Container Registry:
+
+| Imagen | Contenido |
+|--------|-----------|
+| `ghcr.io/sergi-learns-devops/ravinto/backend:latest` | API FastAPI |
+| `ghcr.io/sergi-learns-devops/ravinto/frontend:latest` | Frontend Next.js |
+
+Ambas llevan además el tag `sha-<commit>`. En pull requests las imágenes se
+construyen pero no se publican (solo validan que los Dockerfile sigan funcionando).
+
+La URL de la API del frontend se incrusta en tiempo de build del frontend. Si usás
+las imágenes publicadas, definí la variable de repositorio `NEXT_PUBLIC_API_URL`
+(Settings → Secrets and variables → Actions → Variables) con `http://TU_IP:8000`.
+Sin esa variable la imagen se construye apuntando a `http://localhost:8000`, que
+solo sirve si el navegador corre en la misma máquina que la API.
+
+> Los paquetes de GHCR nacen privados. En el servidor hacé `docker login ghcr.io`
+> (usuario de GitHub + token con `read:packages`) o poné los paquetes en público
+> desde GitHub → Packages, si no `docker compose pull` falla con error de auth.
+
+### Actualizar y volver atrás
+
+```bash
+# Actualizar a la última imagen publicada (sin perder datos)
+git pull
+docker compose -f docker-compose.homelab.yml pull
+docker compose -f docker-compose.homelab.yml up -d
+
+# Rollback a un commit concreto: editá docker-compose.homelab.yml y cambiá
+# :latest por :sha-<commit> en las dos imágenes, después:
+docker compose -f docker-compose.homelab.yml pull
+docker compose -f docker-compose.homelab.yml up -d
+```
 
 ### Gestión
 
@@ -189,10 +247,6 @@ docker compose -f docker-compose.homelab.yml restart
 
 # Parar
 docker compose -f docker-compose.homelab.yml down
-
-# Actualizar (sin perder datos)
-git pull
-docker compose -f docker-compose.homelab.yml up -d --build
 
 # Backup de la base de datos
 docker cp ravinto-api:/app/data/ravinto.db ./backup_$(date +%Y%m%d).db
