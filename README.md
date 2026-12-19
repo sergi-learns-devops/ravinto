@@ -166,9 +166,30 @@ export HOMELAB_IP=192.168.1.XX   # ← Cambia por la IP de tu server
 # 3. Generar una SECRET_KEY obligatoria
 export SECRET_KEY=$(python3 -c 'import secrets; print(secrets.token_urlsafe(64))')
 
-# 4. Desplegar
-docker compose -f docker-compose.homelab.yml up -d --build
+# 4. Desplegar con las imágenes publicadas por CI
+docker compose -f docker-compose.homelab.yml pull
+docker compose -f docker-compose.homelab.yml up -d
 ```
+
+> También podés compilar en tu servidor con `docker compose -f docker-compose.homelab.yml up -d --build`
+> (usa tu `HOMELAB_IP` en el build del frontend).
+
+### Imágenes publicadas por CI
+
+En cada push a `main`, después de pasar tests, lint, typecheck y build, GitHub Actions
+construye y publica las imágenes en GitHub Container Registry:
+
+| Imagen | Contenido |
+|--------|-----------|
+| `ghcr.io/sergi-learns-devops/ravinto/backend:latest` | API FastAPI |
+| `ghcr.io/sergi-learns-devops/ravinto/frontend:latest` | Frontend Next.js |
+
+Ambas llevan además el tag `sha-<commit>`. En pull requests las imágenes se
+construyen pero no se publican (solo validan que los Dockerfile sigan funcionando).
+
+La URL de la API del frontend se incrusta en tiempo de build del frontend. Si usás
+las imágenes publicadas, definí la variable de repositorio `NEXT_PUBLIC_API_URL`
+(Settings → Secrets and variables → Actions → Variables) con `http://TU_IP:8000`.
 
 ### Acceso
 
@@ -192,7 +213,8 @@ docker compose -f docker-compose.homelab.yml down
 
 # Actualizar (sin perder datos)
 git pull
-docker compose -f docker-compose.homelab.yml up -d --build
+docker compose -f docker-compose.homelab.yml pull
+docker compose -f docker-compose.homelab.yml up -d
 
 # Backup de la base de datos
 docker cp ravinto-api:/app/data/ravinto.db ./backup_$(date +%Y%m%d).db

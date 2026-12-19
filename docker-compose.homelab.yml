@@ -6,6 +6,7 @@
 
 services:
   backend:
+    image: ghcr.io/sergi-learns-devops/ravinto/backend:latest
     build: ./backend
     container_name: ravinto-api
     ports:
@@ -39,6 +40,7 @@ services:
           cpus: '1.0'
 
   frontend:
+    image: ghcr.io/sergi-learns-devops/ravinto/frontend:latest
     build:
       context: ./frontend
       args:
